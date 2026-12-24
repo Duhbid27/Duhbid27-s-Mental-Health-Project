@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Christmas! ⛄</title>
+    <style>
+        :root {
+            --night-top: #0b192c;
+            --night-bottom: #1e3e62;
+            --gold: #f5c451;
+            --crimson: #c0392b;
+            --snow: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--night-top) 0%, var(--night-bottom) 70%, #2c5364 100%);
+            color: var(--snow);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- PASSWORD STAGE --- */
+        .stage {
+            position: relative;
+            z-index: 10;
+            display: none;
+            width: 90%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #1e293b;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stage h2 {
+            color: var(--night-top);
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            margin: 16px 0 8px;
+            outline: none;
+        }
+
+        .password-input:focus {
+            border-color: var(--crimson);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.9rem;
+            min-height: 20px;
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            background: var(--crimson);
+            color: #000000;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn:hover {
+            background: #a93226;
+            transform: translateY(-2px);
+        }
+
+        /* --- CHRISTMAS SCENE --- */
+        #sceneStage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 16px 32px;
+            text-align: center;
+        }
+
+        #sceneStage.active {
+            display: flex;
+        }
+
+        .lights {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .bulb {
+            width: 14px;
+            height: 18px;
+            border-radius: 50% 50% 45% 45%;
+            background: var(--gold);
+            box-shadow: 0 0 12px var(--gold);
+            animation: twinkle 1.6s infinite alternate;
+        }
+
+        .bulb:nth-child(3n+1) { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation-delay: 0.2s; }
+        .bulb:nth-child(3n+2) { background: #22c55e; box-shadow: 0 0 12px #22c55e; animation-delay: 0.5s; }
+        .lights.off .bulb { animation: none; opacity: 0.25; box-shadow: none; }
+
+        @keyframes twinkle {
+            from { opacity: 0.5; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1.1); }
+        }
+
+        .greeting-title {
+            font-family: 'Georgia', serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+            margin-top: 12px;
+        }
+
+        .snowman-wrap {
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            user-select: none;
+        }
+
+        .snowman-wrap.jump {
+            animation: snowmanJump 0.6s ease;
+        }
+
+        @keyframes snowmanJump {
+            0%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-28px) rotate(-4deg); }
+            70% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        .ground {
+            position: fixed;
+            bottom: -40px;
+            left: -10%;
+            width: 120%;
+            height: 140px;
+            background: var(--snow);
+            border-radius: 50% 50% 0 0;
+            z-index: 2;
+        }
+
+        .controls {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.16);
+            color: #000000;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 9px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            font-size: 0.9rem;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* --- WISH MODAL --- */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 30;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .wish-card {
+            background: #fff;
+            color: #1e293b;
+            max-width: 460px;
+            width: 100%;
+            padding: 28px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .wish-card h3 {
+            font-family: 'Georgia', serif;
+            color: var(--crimson);
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+        }
+
+        .wish-card p {
+            line-height: 1.75;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- STAGE 0: PASSWORD GATE -->
+    <div id="lockStage" class="stage active">
+        <h2>🎄 A Holiday Surprise</h2>
+        <p style="color: #475569;">Enter the secret password to open your Christmas card.</p>
+        <input type="password" id="password" class="password-input" placeholder="Hint: Christmas year">
+        <div id="error" class="error-msg"></div>
+        <button class="btn" onclick="checkPassword()">Unlock Card</button>
+    </div>
+
+    <!-- STAGE 1: SNOWMAN SCENE -->
+    <div id="sceneStage">
+        <div>
+            <div class="lights" id="fairyLights">
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            </div>
+            <h1 class="greeting-title">Merry Christmas!</h1>
+            <p style="opacity: 0.85; margin-top: 6px;">Tap the snowman to say hi ❄️</p>
+        </div>
+
+        <div class="snowman-wrap" id="snowman" onclick="cheerSnowman()">
+            <svg width="220" height="280" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg">
+                <!-- Arms -->
+                <line x1="65" y1="145" x2="20" y2="115" stroke="#5c4033" stroke-width="6" stroke-linecap="round"/>
+                <line x1="155" y1="145" x2="200" y2="115" stroke="#5c4033" stroke-width="6" stroke-linecap="round"/>
+                <!-- Bottom Body -->
+                <circle cx="110" cy="215" r="56" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Middle Body -->
+                <circle cx="110" cy="140" r="42" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Buttons -->
+                <circle cx="110" cy="128" r="4.5" fill="#1e293b"/>
+                <circle cx="110" cy="146" r="4.5" fill="#1e293b"/>
+                <circle cx="110" cy="164" r="4.5" fill="#1e293b"/>
+                <!-- Scarf -->
+                <rect x="76" y="102" width="68" height="14" rx="7" fill="#c0392b"/>
+                <rect x="122" y="110" width="14" height="36" rx="5" fill="#e74c3c"/>
+                <!-- Head -->
+                <circle cx="110" cy="76" r="32" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Eyes -->
+                <circle cx="99" cy="70" r="3.5" fill="#1e293b"/>
+                <circle cx="121" cy="70" r="3.5" fill="#1e293b"/>
+                <!-- Carrot Nose -->
+                <polygon points="110,75 110,83 136,79" fill="#f97316"/>
+                <!-- Smile -->
+                <path d="M98,89 Q110,98 122,89" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Top Hat -->
+                <rect x="76" y="45" width="68" height="8" rx="4" fill="#1e293b"/>
+                <rect x="86" y="15" width="48" height="32" rx="4" fill="#1e293b"/>
+                <rect x="86" y="38" width="48" height="6" fill="#c0392b"/>
+            </svg>
+        </div>
+
+        <div class="controls">
+            <button class="ctrl-btn" style="color: #000000;" onclick="openWish()">💌 Read Holiday Wish</button>
+            <button class="ctrl-btn" style="color: #000000;" onclick="toggleSnow()">❄️ Toggle Snow</button>
+            <button class="ctrl-btn" style="color: #000000;" onclick="toggleLights()">✨ Toggle Lights</button>
+            <button class="ctrl-btn" style="color: #000000;" onclick="lockCard()">🔒 Lock</button>
+        </div>
+    </div>
+
+    <div class="ground"></div>
+
+    <!-- WISH MODAL -->
+    <div class="modal-backdrop" id="wishModal">
+        <div class="wish-card">
+            <h3>Warmest Wishes</h3>
+            <p>To Khianie,</p>
+            <p>Wishing you peace, warmth, and quiet moments of joy this Christmas. Thank you for being part of this year. May the coming year bring you brighter days and good memories.</p>
+            <p>I hope there is no ghost in your workplace.</p>
+            <p style="text-align: right; font-weight: 600; margin-bottom: 18px;">Love lots,<br>Howie</p>
+            <button class="btn" onclick="closeWish()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_PASSWORD = "2026";
+        let snowEnabled = true;
+
+        function checkPassword() {
+            const input = document.getElementById('password').value.trim();
+            const error = document.getElementById('error');
+
+            if (input === SECRET_PASSWORD) {
+                document.getElementById('lockStage').classList.remove('active');
+                document.getElementById('sceneStage').classList.add('active');
+                error.textContent = '';
+            } else {
+                error.textContent = 'Incorrect password!';
+            }
+        }
+
+        function lockCard() {
+            document.getElementById('sceneStage').classList.remove('active');
+            document.getElementById('lockStage').classList.add('active');
+            document.getElementById('password').value = '';
+            document.getElementById('error').textContent = '';
+        }
+
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        function cheerSnowman() {
+            const snowman = document.getElementById('snowman');
+            snowman.classList.remove('jump');
+            void snowman.offsetWidth;
+            snowman.classList.add('jump');
+        }
+
+        function toggleSnow() {
+            snowEnabled = !snowEnabled;
+            if (!snowEnabled) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function toggleLights() {
+            document.getElementById('fairyLights').classList.toggle('off');
+        }
+
+        function openWish() {
+            document.getElementById('wishModal').classList.add('open');
+        }
+
+        function closeWish() {
+            document.getElementById('wishModal').classList.remove('open');
+        }
+
+        // Snowfall Canvas
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 80; i++) {
+            flakes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 3 + 1.5,
+                d: Math.random() * 1.2 + 0.5
+            });
+        }
+
+        function animateSnow() {
+            if (snowEnabled) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.beginPath();
+                for (const f of flakes) {
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+                    f.y += f.d;
+                    f.x += Math.sin(f.y * 0.01) * 0.5;
+                    if (f.y > canvas.height) {
+                        f.y = -5;
+                        f.x = Math.random() * canvas.width;
+                    }
+                }
+                ctx.fill();
+            }
+            requestAnimationFrame(animateSnow);
+        }
+        animateSnow();
+    </script>
+</body>
+</html>
