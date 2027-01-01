@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027! 🎆</title>
+    <style>
+        :root {
+            --night-top: #090d1a;
+            --night-bottom: #182342;
+            --gold: #f5c451;
+            --gold-light: #fde68a;
+            --crimson: #c0392b;
+            --text-light: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--night-top) 0%, var(--night-bottom) 75%, #231942 100%);
+            color: var(--text-light);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #fireworksCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- PASSWORD STAGE --- */
+        .stage {
+            position: relative;
+            z-index: 10;
+            display: none;
+            width: 90%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e293b;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stage h2 {
+            color: var(--night-top);
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            margin: 16px 0 8px;
+            outline: none;
+        }
+
+        .password-input:focus {
+            border-color: var(--gold);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.9rem;
+            min-height: 20px;
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            background: var(--gold);
+            color: #000000;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        /* --- NEW YEAR SCENE --- */
+        #sceneStage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 36px 16px 32px;
+            text-align: center;
+        }
+
+        #sceneStage.active {
+            display: flex;
+        }
+
+        .year-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 196, 81, 0.5);
+            background: rgba(245, 196, 81, 0.12);
+            color: var(--gold-light);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .greeting-title {
+            font-family: 'Georgia', serif;
+            font-size: clamp(2.2rem, 6vw, 3.6rem);
+            color: var(--gold-light);
+            text-shadow: 0 4px 24px rgba(245, 196, 81, 0.45);
+            margin-top: 12px;
+        }
+
+        .center-year {
+            font-family: 'Georgia', serif;
+            font-size: clamp(4.5rem, 16vw, 8.5rem);
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(245, 196, 81, 0.55);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.25s ease;
+        }
+
+        .center-year:hover {
+            transform: scale(1.06);
+        }
+
+        .center-year.pop {
+            animation: yearPop 0.5s ease;
+        }
+
+        @keyframes yearPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.16); }
+        }
+
+        .hint-text {
+            opacity: 0.85;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.92);
+            color: #000000;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        /* --- WISH MODAL --- */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 30;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .wish-card {
+            background: #fff;
+            color: #1e293b;
+            max-width: 460px;
+            width: 100%;
+            padding: 28px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .wish-card h3 {
+            font-family: 'Georgia', serif;
+            color: var(--night-bottom);
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+        }
+
+        .wish-card p {
+            line-height: 1.75;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- STAGE 0: PASSWORD GATE -->
+    <div id="lockStage" class="stage active">
+        <h2>✨ Welcome to 2027</h2>
+        <p style="color: #475569;">Enter the secret password to open your New Year card.</p>
+        <input type="password" id="password" class="password-input" placeholder="Hint: The new year">
+        <div id="error" class="error-msg"></div>
+        <button class="btn" onclick="checkPassword()">Unlock Card</button>
+    </div>
+
+    <!-- STAGE 1: NEW YEAR 2027 SCENE -->
+    <div id="sceneStage">
+        <div>
+            <span class="year-badge">New Chapter</span>
+            <h1 class="greeting-title">Happy New Year!</h1>
+        </div>
+
+        <div>
+            <div class="center-year" id="yearText" onclick="burstFireworks()">2027</div>
+            <p class="hint-text">Tap <strong>2027</strong> to launch fireworks 🎆</p>
+        </div>
+
+        <div class="controls">
+            <button class="ctrl-btn" onclick="openWish()">💌 Read New Year Note</button>
+            <button class="ctrl-btn" onclick="burstFireworks()">🎆 Launch Fireworks</button>
+            <button class="ctrl-btn" onclick="toggleAuto()">✨ Toggle Auto-Show</button>
+            <button class="ctrl-btn" onclick="lockCard()">🔒 Lock</button>
+        </div>
+    </div>
+
+    <!-- WISH MODAL -->
+    <div class="modal-backdrop" id="wishModal">
+        <div class="wish-card">
+            <h3>Cheers to 2027</h3>
+            <p>Thank you for being part of the past year. Wishing you gentler mornings, steady progress, good health, and plenty of reasons to smile in 2027.</p>
+            <p>I am sorry but I will not be sending random messages, check-ins, and telling my stories through chat anymore in 2027. I realised that I am usually the first to message and it's already taking a toll on my mental health. It felt like I was the only one taking the effort but friendship is a two-way street. I am not angry at you for not replying or not taking the first move. I am just tired. I will be taking this year to strengthen my sense of worth and instill to myself that I am loved and worth everything even without your replies.</p>
+            <p>Not even sure if you will read this...</p>
+            <p>I love you from the bottom of my heart.</p>
+            <p style="text-align: right; font-weight: 600; margin-bottom: 18px;">Love lots,<br>Howie</p>
+            <p>P.S. I will still greet you for all the holidays to come!</p>
+            <button class="btn" onclick="closeWish()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_PASSWORD = "2027";
+        let autoShow = true;
+        let autoTimer = null;
+
+        function checkPassword() {
+            const input = document.getElementById('password').value.trim();
+            const error = document.getElementById('error');
+
+            if (input === SECRET_PASSWORD) {
+                document.getElementById('lockStage').classList.remove('active');
+                document.getElementById('sceneStage').classList.add('active');
+                error.textContent = '';
+                burstFireworks();
+                startAutoShow();
+            } else {
+                error.textContent = 'Incorrect password!';
+            }
+        }
+
+        function lockCard() {
+            document.getElementById('sceneStage').classList.remove('active');
+            document.getElementById('lockStage').classList.add('active');
+            document.getElementById('password').value = '';
+            document.getElementById('error').textContent = '';
+            stopAutoShow();
+        }
+
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        function openWish() {
+            document.getElementById('wishModal').classList.add('open');
+        }
+
+        function closeWish() {
+            document.getElementById('wishModal').classList.remove('open');
+        }
+
+        // --- FIREWORKS ENGINE ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        const particles = [];
+        const colors = ['#f5c451', '#fde68a', '#fb7185', '#38bdf8', '#a78bfa', '#4ade80'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createBurst(x, y) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const count = 45;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                const speed = Math.random() * 4.5 + 1.5;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.012,
+                    color,
+                    size: Math.random() * 2.5 + 1.5
+                });
+            }
+        }
+
+        function burstFireworks() {
+            const yearEl = document.getElementById('yearText');
+            if (yearEl) {
+                yearEl.classList.remove('pop');
+                void yearEl.offsetWidth;
+                yearEl.classList.add('pop');
+            }
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * (canvas.width * 0.7) + canvas.width * 0.15;
+                    const y = Math.random() * (canvas.height * 0.45) + canvas.height * 0.1;
+                    createBurst(x, y);
+                }, i * 180);
+            }
+        }
+
+        function startAutoShow() {
+            if (autoTimer) return;
+            autoTimer = setInterval(() => {
+                if (autoShow && document.getElementById('sceneStage').classList.contains('active')) {
+                    const x = Math.random() * (canvas.width * 0.75) + canvas.width * 0.125;
+                    const y = Math.random() * (canvas.height * 0.45) + canvas.height * 0.1;
+                    createBurst(x, y);
+                }
+            }, 1400);
+        }
+
+        function stopAutoShow() {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        function toggleAuto() {
+            autoShow = !autoShow;
+        }
+
+        function animateFireworks() {
+            ctx.fillStyle = 'rgba(9, 13, 26, 0.22)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04; // subtle gravity
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateFireworks);
+        }
+        animateFireworks();
+    </script>
+</body>
+</html>
