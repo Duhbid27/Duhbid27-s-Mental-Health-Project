@@ -22,16 +22,18 @@
         }
 
         body {
-            min-height: 100vh;
+            min-height: 100dvh;
             background: linear-gradient(180deg, var(--night-top) 0%, var(--night-bottom) 75%, #231942 100%);
             color: var(--text-light);
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
         }
 
+        /* Full-screen HTML5 Fireworks Canvas */
         #fireworksCanvas {
             position: fixed;
             inset: 0;
@@ -39,7 +41,7 @@
             z-index: 1;
         }
 
-        /* --- PASSWORD STAGE --- */
+        /* --- STAGE 0: PASSWORD GATE --- */
         .stage {
             position: relative;
             z-index: 10;
@@ -48,11 +50,12 @@
             max-width: 440px;
             background: rgba(255, 255, 255, 0.96);
             color: #1e293b;
-            padding: 32px;
+            padding: clamp(24px, 6vw, 32px);
             border-radius: 24px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
             text-align: center;
             animation: fadeIn 0.5s ease;
+            margin: 16px auto;
         }
 
         .stage.active {
@@ -109,17 +112,57 @@
             transform: translateY(-2px);
         }
 
-        /* --- NEW YEAR SCENE --- */
+        /* --- STAGE 1: NEW YEAR 2027 SCENE --- */
         #sceneStage {
             display: none;
-            position: fixed;
-            inset: 0;
+            width: 100%;
+            min-height: 100dvh;
+            position: relative;
             z-index: 5;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 36px 16px 32px;
+            gap: 1.5rem;
+            padding: 28px 16px calc(28px + env(safe-area-inset-bottom));
             text-align: center;
+        }
+
+        #sceneStage.active {
+            display: flex;
+        }
+
+        .year-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 196, 81, 0.5);
+            background: rgba(245, 196, 81, 0.12);
+            color: var(--gold-light);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .greeting-title {
+            font-family: 'Georgia', serif;
+            font-size: clamp(1.9rem, 7vw, 3.6rem);
+            color: var(--gold-light);
+            text-shadow: 0 4px 24px rgba(245, 196, 81, 0.45);
+            margin-top: 12px;
+            line-height: 1.15;
+        }
+
+        .center-year {
+            font-family: 'Georgia', serif;
+            font-size: clamp(3.75rem, 18vw, 8.5rem);
+            font-weight: 700;
+            letter-spacing: clamp(2px, 1.2vw, 6px);
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(245, 196, 81, 0.55);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.25s ease;
+            line-height: 1;
         }
 
         #sceneStage.active {
@@ -224,7 +267,9 @@
             color: #1e293b;
             max-width: 460px;
             width: 100%;
-            padding: 28px;
+            max-height: 85dvh;
+            overflow-y: auto;
+            padding: clamp(20px, 5vw, 28px);
             border-radius: 22px;
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
@@ -242,6 +287,28 @@
             line-height: 1.75;
             margin-bottom: 16px;
             text-align: left;
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 480px) {
+            .controls {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                max-width: 360px;
+                gap: 10px;
+            }
+
+            .ctrl-btn {
+                width: 100%;
+                min-height: 44px;
+                font-size: 0.85rem;
+                padding: 10px 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -283,11 +350,7 @@
         <div class="wish-card">
             <h3>Cheers to 2027</h3>
             <p>Thank you for being part of the past year. Wishing you gentler mornings, steady progress, good health, and plenty of reasons to smile in 2027.</p>
-            <p>I am sorry but I will not be sending random messages, check-ins, and telling my stories through chat anymore in 2027. I realised that I am usually the first to message and it's already taking a toll on my mental health. It felt like I was the only one taking the effort but friendship is a two-way street. I am not angry at you for not replying or not taking the first move. I am just tired. I will be taking this year to strengthen my sense of worth and instill to myself that I am loved and worth everything even without your replies.</p>
-            <p>Not even sure if you will read this...</p>
-            <p>I love you from the bottom of my heart.</p>
-            <p style="text-align: right; font-weight: 600; margin-bottom: 18px;">Love lots,<br>Howie</p>
-            <p>P.S. I will still greet you for all the holidays to come!</p>
+            <p style="text-align: right; font-weight: 600; margin-bottom: 18px;">With care,<br>Howie</p>
             <button class="btn" onclick="closeWish()">Close</button>
         </div>
     </div>
@@ -297,6 +360,7 @@
         let autoShow = true;
         let autoTimer = null;
 
+        // Validate password and unlock the New Year scene
         function checkPassword() {
             const input = document.getElementById('password').value.trim();
             const error = document.getElementById('error');
@@ -312,6 +376,7 @@
             }
         }
 
+        // Return to the password gate and pause auto fireworks
         function lockCard() {
             document.getElementById('sceneStage').classList.remove('active');
             document.getElementById('lockStage').classList.add('active');
@@ -324,6 +389,7 @@
             if (e.key === 'Enter') checkPassword();
         });
 
+        // Open and close the New Year note modal
         function openWish() {
             document.getElementById('wishModal').classList.add('open');
         }
@@ -345,6 +411,7 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
+        // Spawn a radial burst of colorful firework particles
         function createBurst(x, y) {
             const color = colors[Math.floor(Math.random() * colors.length)];
             const count = 45;
@@ -364,6 +431,7 @@
             }
         }
 
+        // Pop the center 2027 text and launch three staggered bursts
         function burstFireworks() {
             const yearEl = document.getElementById('yearText');
             if (yearEl) {
@@ -380,6 +448,7 @@
             }
         }
 
+        // Automatic fireworks every 1.4 seconds while unlocked
         function startAutoShow() {
             if (autoTimer) return;
             autoTimer = setInterval(() => {
@@ -402,6 +471,7 @@
             autoShow = !autoShow;
         }
 
+        // Main animation loop with fading trails and subtle gravity
         function animateFireworks() {
             ctx.fillStyle = 'rgba(9, 13, 26, 0.22)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -410,7 +480,7 @@
                 const p = particles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += 0.04; // subtle gravity
+                p.vy += 0.04;
                 p.alpha -= p.decay;
 
                 if (p.alpha <= 0) {
